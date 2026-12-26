@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>近いのは、どっち？｜日本の検潮所で見る距離の逆転</title>
+<style>
+*{box-sizing:border-box}
+:root{--paper:#f7f6ef;--ink:#102c32;--faint:#536666;--edge:#bbcac3;--amber:#ffb655;--ice:#6feece;--reef:#00634f;--sea:#0e2d36}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+main{width:min(1280px,92%);margin:auto;padding:20px 0 60px}
+a{color:var(--reef);text-underline-offset:4px}
+button,select{font:inherit;color:inherit;cursor:pointer;background:none;border:1px solid var(--edge);border-radius:6px;padding:8px 13px;min-height:44px;font-weight:650;touch-action:manipulation}
+button:hover,select:hover{background:#e6ebe3}
+:focus-visible{outline:3px solid #bd480a;outline-offset:3px}
+header,.brand,.toolbar,.line,.heading,.legend,.case,.hero,.modes,.preset,.pager,footer{display:flex;align-items:center}
+header,.toolbar,.line,.heading,.case,.hero,footer{justify-content:space-between;gap:12px}
+header{padding-bottom:12px;border-bottom:1px solid var(--ink)}
+.brand{font-weight:700;gap:11px;font-size:14px;letter-spacing:.09em}
+header a{font-size:14px;font-weight:650;text-decoration:none}
+header a:hover{text-decoration:underline}
+.hero{margin:25px 0 24px;align-items:end;flex-wrap:wrap}
+h1,h2,h3,p{margin:0}
+h1{font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif;font-size:clamp(32px,3.55vw,56px);letter-spacing:.01em;line-height:1.25}
+.hero p{margin-top:10px;color:var(--faint);font-size:15px}
+.modes{gap:3px;padding:4px;border:1px solid var(--edge);border-radius:10px}
+.modes button{border:0;min-width:142px}
+.modes button[aria-pressed=true]{background:var(--ink);color:white}
+.layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(344px,1fr);border-block:1px solid var(--ink)}
+.map{position:relative;min-height:500px;background:var(--sea);color:white;isolation:isolate;overflow:hidden}
+#chart{display:block;width:100%;height:100%;position:absolute;inset:0}
+#chart text{font:600 16px -apple-system,"Hiragino Sans","Yu Gothic",sans-serif}
+#chart .geo{font:11px ui-monospace,monospace;letter-spacing:.07em}
+#chart .label{paint-order:stroke;stroke:var(--sea);stroke-width:5;stroke-linejoin:round}
+#chart .ghost{stroke:#85aead;stroke-width:1;opacity:.26;fill:none}
+#chart .lineA,#chart .lineB{fill:none;stroke-width:2.7;stroke-linecap:round}
+#chart .lineA{stroke:var(--amber)}
+#chart .lineB{stroke:var(--ice);stroke-dasharray:7 5}
+.cap{position:absolute;inset:0 0 auto;padding:16px 20px;background:linear-gradient(var(--sea),transparent);pointer-events:none;font-size:14px;font-weight:650}
+.cap small{font:12px/1.3 ui-monospace,monospace;letter-spacing:.08em;color:#b5d2d2}
+.legend{position:absolute;inset:auto 0 0;padding:12px 18px;background:#0a252eeb;font-size:12px;color:#daeae6;gap:16px;flex-wrap:wrap}
+.legend span{display:flex;align-items:center;gap:7px}
+.gauge,.ring{display:inline-block;height:7px;width:7px;border-radius:50%;background:#b1c7c8}
+.ring{width:14px;height:14px;border:1px dashed #fff;background:none}
+.inside{padding:23px 0 22px clamp(22px,3vw,44px);display:flex;flex-direction:column;justify-content:center}
+.case{padding-bottom:14px;border-bottom:1px solid var(--edge);font-size:14px;flex-wrap:wrap}
+.case label{font-weight:bold}
+.case select{margin-left:7px;max-width:148px;background:#fffdf9}
+.count{font:13px ui-monospace,monospace;letter-spacing:.08em;color:var(--faint)}
+h2{font-size:clamp(18px,1.5vw,23px);line-height:1.45;margin-top:16px}
+.stat{font-size:18px;font-weight:650;margin:2px 0 10px;color:var(--reef);line-height:1.32}
+.stat strong{font-size:clamp(44px,4.6vw,64px);letter-spacing:-.045em;font-weight:630}
+.stat span{font-size:26px;margin-right:6px}
+.compare{margin:11px 0 4px}
+.compare h3{font-size:14px;margin-bottom:7px}
+.rank{display:grid;grid-template-columns:minmax(95px,auto) 1fr 92px;gap:10px;align-items:center;font-size:14px;line-height:1.8}
+.rank>span:last-child{text-align:right;font-weight:650}
+.rank i{display:block;background:#dce1d9;height:8px}
+.rank i b{display:block;height:100%;background:#b9650c}
+.rank.b i b{background:#00705d}
+.marker{display:inline-block;width:11px;height:11px;margin-right:8px;background:var(--amber);border:1px solid #8f4800;border-radius:100%}
+.b .marker{background:var(--ice);border:1px solid #005944;transform:rotate(45deg);border-radius:0}
+#why{border-top:1px solid var(--edge);margin-top:19px;padding-top:15px;font-size:14px;line-height:1.8;color:#3a5254}
+.toolbar{padding:16px 0;flex-wrap:wrap}
+.preset,.pager{gap:7px;flex-wrap:wrap}
+.preset button,.pager button{font-size:14px}
+.pager button:last-child{background:var(--ink);color:white}
+.pager button:last-child:hover{background:var(--reef)}
+.numbers{border-top:1px solid var(--ink);padding:19px 0;line-height:1.9}
+.numbers b{font-size:20px;letter-spacing:.02em}
+details{border-block:1px solid var(--edge);font-size:15px}
+summary{cursor:pointer;font-weight:700;padding:14px 0}
+details h3{font-size:16px;margin:14px 0 6px}
+details p{max-width:62em;margin-bottom:15px}
+details a{display:inline-block;margin:0 14px 12px 0}
+footer{font-size:13px;color:#455b5c;align-items:flex-start;padding-top:20px;flex-wrap:wrap}
+footer p{max-width:70ch}
+@media(max-width:960px){.hero{margin:17px 0}.layout{grid-template-columns:1.25fr 1fr}.rank{grid-template-columns:95px 1fr 84px;font-size:13px;gap:5px}.map{min-height:470px}.modes button{font-size:14px}.legend{gap:9px}}
+@media(max-width:760px){main{width:92%;padding-top:12px}.layout{display:flex;flex-direction:column}.map{min-height:0;height:clamp(365px,92vw,485px)}.cap{padding:11px 13px;font-size:13px}.legend{font-size:11px;padding:9px 10px}.inside{padding:14px 2px}.hero{display:block;margin:18px 0 12px}.hero p{font-size:14px;line-height:1.55;margin:7px 0 14px}.modes{width:100%}.modes button{flex:1;min-width:auto;padding:8px 4px}.brand{font-size:12px;gap:6px}.brand svg{width:24px}header a{font-size:12px}h1{font-size:clamp(27px,8.3vw,40px)}h2{margin-top:12px}.case{padding-bottom:12px}.stat{margin-bottom:2px}.compare{margin:7px 0}.toolbar{flex-direction:column-reverse;align-items:stretch}.preset button,.pager button{flex:1;padding:8px 4px;font-size:13px}.numbers{font-size:14px}.numbers b{font-size:17px}#chart text{font-size:14px}.count{font-size:12px}}
+@media(max-width:360px){.brand{letter-spacing:0} .count{font-size:11px}.rank{grid-template-columns:90px 1fr 80px}.legend{gap:6px;font-size:10px}}
+</style>
+</head>
+<body><main>
+<header><div class="brand"><svg viewBox="0 0 40 40" width="32" height="32" fill="none" stroke="#0e473e" stroke-width="1.8" aria-hidden="true"><circle cx="20" cy="20" r="16"/><ellipse cx="20" cy="20" rx="8" ry="16"/><path d="M0 20H40M20 0V40"/><circle cx="29" cy="10" r="5" fill="#ffb655" /></svg>日本の検潮所と地図の縮尺</div><a href="#notes">計算方法・出典 ↓</a></header>
+<div class="hero"><div><h1>近いのは、どっち？</h1><p>起点は同じ。地図を切り替えると、円の内側に入る観測所が入れ替わります。</p></div>
+<div class="modes" role="group" aria-label="地図の投影法"><button type="button" id="web" aria-pressed="true">画面で比べる</button><button type="button" id="globe" aria-pressed="false">球面で比べる</button></div></div>
+<div class="layout">
+<section class="map" aria-label="観測所の位置と距離"><svg id="chart" role="img" aria-labelledby="desc"></svg>
+<div class="line cap"><span id="kind"></span><small id="metric"></small></div>
+<div class="legend"><span><i class="gauge"></i>気象庁の検潮所</span><span><i class="ring"></i>起点から２地点の距離の平均</span></div>
+</section>
+<section class="inside" aria-label="距離の比較">
+<div class="case"><label>起点<select id="origin"></select></label><span id="count" class="count"></span></div>
+<div aria-live="polite" aria-atomic="true"><h2 id="near"></h2><p class="stat" id="stat"></p></div>
+<div class="compare"><h3>画面上の直線の長さ <small>（長い方を100）</small></h3><div id="flat"></div></div>
+<div class="compare"><h3>球面上の最短距離 <small>（km）</small></h3><div id="ground"></div></div>
+<p id="why"></p>
+</section></div>
+<div class="toolbar">
+<div class="preset"><button id="top">宇野の例</button><button id="largest">最大の差</button><button id="shortest">短距離の例</button></div>
+<div class="pager"><button id="prev">← 前の例</button><button id="next">次の例 →</button></div></div>
+<p class="numbers" id="total"></p>
+<details id="notes"><summary>計算方法・出典・全件データ</summary>
+<h3>北に行くほど、画面の縮尺が大きくなる</h3>
+<p>ウェブメルカトル図法は、同じ長さでも高緯度ほど大きく描きます。画面上の２点を定規で測った長さの順に並べても、地表での近さの順にはならないことがあります。この作品が比べるのは画面上の直線で、地図アプリの距離計測機能ではありません。</p>
+<h3>点線の円を読む</h3>
+<p>円の半径は、その図で起点から２地点まで測った長さの平均です。内側の点が近く、外側の点が遠くなります。図法を変えると円の半径も変わります。正距方位図法で距離が正しいのは起点からだけです。地球を半径 6,371.0088 km の球と仮定して大円距離を求めました。航路や移動時間は表していません。</p>
+<h3>どの組み合わせを残したか</h3>
+<p>各起点から、残り69地点のうち２地点を選ぶ全組み合わせを調べました。さらに各地点の緯度と経度をそれぞれ最大１分動かしても順序が変わらない十分条件を設けました。これは仮定した感度試験です。観測所の位置精度を示すものではありません。</p>
+<p id="bounds"></p>
+<p>各図で「２本の長さの差 ÷ 長い方」を計算し、２つの値の小さい方が大きい順に並べました。「最大の差」は球面距離の差が最大の例、「短距離の例」は遠い方の球面距離が最小の例を選びます。表示は丸めていますが、判定には丸める前の値を使います。</p>
+<p>出典　<a href="https://ds.data.jma.go.jp/kaiyou/db/tide/sokuho/station.php">気象庁「観測地点一覧表」</a>の観測所名・記号・緯度・経度を加工し、独自に作図・集計しました。2026年12月27日参照。<a href="https://www.jma.go.jp/jma/kishou/info/coment.html">気象庁の利用規約</a></p>
+<a href="https://proj.org/en/stable/operations/projections/webmerc.html">PROJ · Web Mercator</a><a href="https://proj.org/en/stable/operations/projections/aeqd.html">PROJ · Azimuthal Equidistant</a>
+<div><a id="csv" download="distance-inversions.csv">採用例をCSVで保存 ↓</a><a id="places" download="stations.csv">観測所の座標をCSVで保存 ↓</a></div>
+</details>
+<footer><p>気象庁「観測地点一覧表」を加工して作成した個人作品です。気象庁の公式地図ではありません。</p><p>企画依頼・出品準備　ESTONA<br>構成・計算・実装・検証・文章　Codex（生成AI）</p></footer>
+<noscript>地図を表示するには JavaScript を有効にしてください。</noscript>
+<script id="stations" type="application/json">[["WN","稚内",2724,8501],["AS","網走",2641,8657],["HN","花咲",2597,8734],["KR","釧路",2579,8662],["HK","函館",2507,8443],["B3","小樽",2591,8461],["SH","下北",2482,8474],["MY","宮古",2379,8519],["OF","大船渡",2341,8505],["AY","鮎川",2298,8490],["ON","小名浜",2216,8454],["MR","布良",2095,8390],["TK","東京",2139,8386],["OK","岡田",2087,8363],["MJ","三宅島",2043,8373],["CC","父島",1626,8532],["MC","南鳥島",1457,9239],["OD","小田原",2114,8349],["G9","石廊崎",2078,8333],["UC","内浦",2101,8333],["SM","清水港",2101,8311],["OM","御前崎",2077,8293],["MI","舞阪",2081,8257],["I4","赤羽根",2076,8231],["NG","名古屋",2105,8213],["TB","鳥羽",2069,8209],["OW","尾鷲",2045,8172],["KN","熊野",2036,8170],["UR","浦神",2014,8154],["KS","串本",2009,8146],["SR","白浜",2021,8123],["GB","御坊",2031,8110],["WY","和歌山",2053,8109],["TN","淡輪",2060,8111],["OS","大阪",2079,8126],["KB","神戸",2081,8111],["ST","洲本",2061,8094],["UN","宇野",2069,8037],["MT","松山",2032,7963],["TA","高松",2061,8043],["KM","小松島",2041,8075],["AW","阿波由岐",2026,8076],["MU","室戸岬",1996,8050],["KC","高知",2010,8014],["TS","土佐清水",1967,7978],["UW","宇和島",1994,7953],["X5","佐伯",1977,7918],["AB","油津",1895,7885],["KG","鹿児島",1896,7834],["MK","枕崎",1876,7818],["TJ","種子島",1828,7858],["O9","奄美",1699,7772],["NH","那覇",1573,7660],["DJ","南大東",1552,7874],["IS","石垣",1460,7450],["YJ","与那国",1467,7377],["RH","苓北",1948,7802],["OU","大浦",1979,7813],["KT","口之津",1956,7812],["NS","長崎",1964,7792],["FE","福江",1962,7731],["N5","対馬比田勝",2079,7769],["HA","浜田",2094,7924],["SK","境",2133,7995],["SA","西郷",2172,8000],["MZ","舞鶴",2129,8123],["SZ","能登",2250,8229],["TY","富山",2206,8233],["S0","佐渡",2299,8311],["FK","深浦",2439,8396]]</script>
+<script>
+'use strict';
+const data=JSON.parse(document.getElementById('stations').textContent);
+const R=6371.0088, rad=Math.PI/180, min=rad/60;
+const stations=data.map(([code,name,b,l],i)=>({i,code,name,b:b*min,l:l*min}));
+function web(o,p){return [R*(p.l-o.l),R*(Math.asinh(Math.tan(p.b))-Math.asinh(Math.tan(o.b)))]}
+function globe(o,p){
+ const dl=p.l-o.l, n=Math.cos(o.b)*Math.sin(p.b)-Math.sin(o.b)*Math.cos(p.b)*Math.cos(dl), e=Math.cos(p.b)*Math.sin(dl);
+ const h=Math.sin((p.b-o.b)/2)**2+Math.cos(p.b)*Math.cos(o.b)*Math.sin(dl/2)**2;
+ const d=R*2*Math.atan2(Math.sqrt(h),Math.sqrt(1-h)), f=d/(Math.hypot(e,n)||1);
+ return [e*f,n*f]
+}
+const cutG=8*min*R,cutW=cutG/Math.cos(Math.max(...stations.map(p=>p.b))+min);
+const results=[], byOrigin=stations.map(()=>[]);
+let comparisons=0,inversions=0;
+for (const o of stations){
+ const row=stations.filter(p=>p!==o).map(p=>({p,w:Math.hypot(...web(o,p)),g:Math.hypot(...globe(o,p))})).sort((a,b)=>a.w-b.w);
+ for(let i=0;i<row.length;i++)for(let j=i+1;j<row.length;j++){
+   comparisons++;
+   const a=row[i],b=row[j],dw=b.w-a.w,dg=a.g-b.g;
+   if(dw<=0||dg<=0)continue;
+   inversions++;
+   if(dw<=cutW||dg<=cutG)continue;
+   const item={o,a,b,dw,dg,q:Math.min(dw/b.w,dg/a.g)};
+   results.push(item);byOrigin[o.i].push(item)
+ }
+}
+results.sort((x,y)=>y.q-x.q);
+byOrigin.forEach(list=>list.sort((x,y)=>y.q-x.q));
+const $=id=>document.getElementById(id);
+let active=0,sphere=false;
+const num=x=>x.toLocaleString('ja-JP',{minimumFractionDigits:1,maximumFractionDigits:1});
+const directions=stations.filter(o=>byOrigin[o.i].length);
+const codes=x=>[x.o.code,x.a.p.code,x.b.p.code].join('-');
+const where=location.hash.slice(1).split('/');
+const start=results.findIndex(x=>codes(x)===where[0]);
+if(start>=0){active=start;sphere=where[1]==='sphere'}
+$('origin').replaceChildren(...directions.map(o=>new Option(o.name+' ('+byOrigin[o.i].length+')',o.i)));
+$('total').innerHTML='<b>'+stations.length+'地点</b>で <b>'+comparisons.toLocaleString('ja-JP')+'通り</b> を比較。距離の順が逆転した '+inversions.toLocaleString('ja-JP')+' 通りのうち、座標のずれを考慮した条件も満たす <b>'+results.length+'例</b> を掲載しました。起点として選べるのは '+directions.length+' 地点です。';
+$('bounds').textContent='１分をラジアンに直した値を t、球の半径を R とします。緯度と経度を順に動かすと、１地点の変位は球面上で最大 2Rt。距離１本の変化は最大 4Rt、距離の差の変化は最大 8Rt（約 '+cutG.toFixed(3)+' km）です。投影面では同じ半径を用い、全70地点の最高緯度に１分を足した45°25′での拡大率 1/cos(45°25′) をさらに掛けます。どちらの差もそれぞれの上限より大きい例だけを採用しました。除外した例がすべて不安定という意味ではありません。';
+function draw(){
+ const x=results[active],o=x.o,a=x.a.p,b=x.b.p,m=$('chart'),W=m.clientWidth,H=m.clientHeight;
+ if(!W||!H)return;
+ const small=W<480, pad=small?28:48,top=small?58:72,bot=small?62:76, f=sphere?globe:web;
+ const coords=stations.map(p=>f(o,p)), all=[o,a,b].map(p=>coords[p.i]);
+ const xx=all.map(u=>u[0]),yy=all.map(u=>u[1]),xmin=Math.min(...xx),xmax=Math.max(...xx),ymin=Math.min(...yy),ymax=Math.max(...yy);
+ const zoom=Math.min((W-pad*2)/(xmax-xmin||1),(H-top-bot)/(ymax-ymin||1));
+ const X=W/2-(xmax+xmin)*zoom/2,Y=(H+top-bot)/2+(ymax+ymin)*zoom/2;
+ const xy=([u,v])=>[X+u*zoom,Y-v*zoom];
+ const points=coords.map(xy), A=points[a.i],B=points[b.i], d=sphere?'g':'w';
+ const radius=zoom*(x.a[d]+x.b[d])/2;
+ const s='<title id="desc">'+o.name+'から、'+(sphere?'球面では'+b.name:'画面では'+a.name)+'の方が近い。実線の丸は'+a.name+'、破線のひし形は'+b.name+'。</title>';
+ let lines='',marks='',labels='',axis='';
+ const grid=(lat,deg)=>{
+  let str='';
+  for(let t=0;t<=120;t++){
+   const pt={b:(lat?deg:5+t*.5)*rad,l:(lat?85+t:deg)*rad},[u,v]=xy(f(o,pt));
+   str+=(t?' L':'M')+u.toFixed(1)+' '+v.toFixed(1);
+   if(lat&&u<17&&u>=17-zoom*R*rad*1.15&&v>54&&v<H-57&&!sphere&&t<120&&xy(f(o,{...pt,l:pt.l+rad}))[0]>=17)
+    axis+='<text class="geo label" x="10" y="'+(v-6)+'" fill="#9ab9bc">'+deg+'°N</text>';
+  }
+  lines+='<path class="ghost" d="'+str+'"/>';
+ };
+ for(let t=5;t<=65;t+=5)grid(true,t);
+ for(let t=85;t<=205;t+=5)grid(false,t);
+ points.forEach(([u,v],i)=>{
+  if(u<0||u>W||v<0||v>H||[o,a,b].includes(stations[i]))return;
+  marks+='<circle cx="'+u+'" cy="'+v+'" r="'+(small?2.5:3.1)+'" fill="#b4d1d3" stroke="#0c2934" stroke-width=".8"><title>'+stations[i].name+'</title></circle>'
+ });
+ const path=(p,cls)=>'<path class="'+cls+'" d="M'+X+' '+Y+' L'+p.join(' ')+'"/>';
+ const circle='<circle cx="'+X+'" cy="'+Y+'" r="'+radius+'" fill="#91dfd2" fill-opacity=".045" stroke="#d7e5df" stroke-width="1.35" stroke-dasharray="3 5"/>';
+ const marker=(u,v,color,diamond)=>'<g transform="translate('+u+' '+v+')"><circle r="14" fill="'+color+'" opacity=".18"/>'+(diamond?'<path d="M0 -8L8 0 0 8 -8 0Z"':'<circle r="7"')+' stroke="#0e2d36" stroke-width="2" fill="'+color+'"/></g>';
+ const origin='<circle cx="'+X+'" cy="'+Y+'" r="8" stroke="white" stroke-width="2.7" fill="#0e2d36"/><circle cx="'+X+'" cy="'+Y+'" r="2.5" fill="white"/>';
+ const put=[];
+ for(const [p,[u,v],color] of [[o,[X,Y],'#fff'],[a,A,'#ffb655'],[b,B,'#6feece']]){
+    const name=p===o?p.name+'（起点）':p.name,w=name.length*(small?14:16),h=20;
+    const choices=[[u+17,v],[u-17-w,v],[u-w/2,v-25],[u-w/2,v+25],[u+15,v-20],[u-15-w,v-20],[u+15,v+20],[u-15-w,v+20]];
+    const opts=choices.map(([cx,cy])=>{
+      const left=Math.max(7,Math.min(cx,W-w-7)),mid=Math.max(48,Math.min(cy,H-52));
+      let score=Math.abs(left-cx)*2+Math.abs(mid-cy)*2;
+      for(const [mx,my] of points)if(mx>left-5&&mx<left+w+5&&Math.abs(my-mid)<13)score+=6;
+      for(const [mx,my] of [[X,Y],A,B])if(mx>left-12&&mx<left+w+12&&Math.abs(my-mid)<19)score+=1000;
+      for(const [l,r,t] of put)if(left<r+5&&left+w>l-5&&Math.abs(t-mid)<h+4)score+=1000;
+      for(const [ex,ey] of [A,B])for(let k=1;k<30;k++){
+        const lx=X+(ex-X)*k/30,ly=Y+(ey-Y)*k/30;
+        if(lx>left-2&&lx<left+w+2&&Math.abs(ly-mid)<11)score+=5;
+      }
+      return {left,mid,score}
+    }).sort((x,y)=>x.score-y.score);
+    const {left,mid}=opts[0];put.push([left,left+w,mid]);
+    labels+='<text class="label" x="'+left+'" y="'+(mid+5)+'" fill="'+color+'">'+name+'</text>'
+ }
+ m.setAttribute('viewBox','0 0 '+W+' '+H);
+ m.innerHTML=s+lines+axis+circle+marks+path(A,'lineA')+path(B,'lineB')+marker(...A,'#ffb655',false)+marker(...B,'#6feece',true)+origin+labels;
+}
+function row(point,len,show,cls){
+ return '<div class="rank '+cls+'"><span><span class="marker"></span>'+point.name+'</span><i aria-hidden="true"><b style="width:'+len+'%"></b></i><span>'+num(show)+'</span></div>'
+}
+function render(first=false){
+ const x=results[active], {o,a,b}=x;
+ $('origin').value=o.i;
+ $('count').textContent=String(active+1).padStart(3,'0')+' / '+results.length;
+ $('web').setAttribute('aria-pressed',String(!sphere));$('globe').setAttribute('aria-pressed',String(sphere));
+ $('kind').textContent=sphere?'正距方位図法':'ウェブメルカトル図法';
+ $('metric').textContent=sphere?'02 / SPHERE':'01 / SCREEN';
+ $('near').textContent=(sphere?'球面では、'+b.p.name:'画面では、'+a.p.name)+'が近い。';
+ $('stat').innerHTML='<strong>'+num(sphere?x.dg:x.dw/b.w*100)+'</strong><span>'+(sphere?' km':' %')+'</span>'+(sphere?'の差':'短く見える');
+ $('flat').innerHTML=row(a.p,100*a.w/b.w,100*a.w/b.w,'a')+row(b.p,100,100,'b');
+ $('ground').innerHTML=row(a.p,100,a.g,'a')+row(b.p,100*b.g/a.g,b.g,'b');
+ $('why').textContent=o.name+'から'+a.p.name+'への線は画面では短く見えます。ところが球面に沿って測ると、'+b.p.name+'の方が約'+num(x.dg)+' km近くなります。';
+ draw();
+ if(!first && /^https?:$/.test(location.protocol))history.replaceState(null,'','#'+codes(x)+(sphere?'/sphere':'/web'));
+}
+function jump(i){active=(i+results.length)%results.length;render()}
+$('web').onclick=()=>{sphere=false;render()};
+$('globe').onclick=()=>{sphere=true;render()};
+$('prev').onclick=()=>jump(active-1);$('next').onclick=()=>jump(active+1);
+$('top').onclick=()=>jump(0);
+$('largest').onclick=()=>jump(results.indexOf(results.reduce((u,v)=>u.dg>v.dg?u:v)));
+$('shortest').onclick=()=>jump(results.indexOf(results.reduce((u,v)=>u.a.g<v.a.g?u:v)));
+$('origin').onchange=e=>jump(results.indexOf(byOrigin[+e.target.value][0]));
+document.querySelector('header a').onclick=()=>{$('notes').open=true};
+function csv(id,entries){$(id).href='data:text/csv;charset=utf-8,'+encodeURIComponent('\uFEFF'+entries.map(r=>r.join(',')).join('\r\n')+'\r\n')}
+csv('csv',[['origin','screen_nearer','sphere_nearer','screen_short_index','screen_long_index','sphere_to_first_km','sphere_to_second_km','gap_km'],...results.map(x=>[x.o.code,x.a.p.code,x.b.p.code,100*x.a.w/x.b.w,100,x.a.g,x.b.g,x.dg])]);
+csv('places',[['JMA_code','name','latitude_arcmin_N','longitude_arcmin_E'],...data]);
+render(true);
+new ResizeObserver(draw).observe($('chart'));
+</script></body></html>
